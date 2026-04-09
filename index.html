@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Greenhouse Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 20px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌱 Smart Greenhouse Dashboard</h1>
+
+<div class="container">
+  <div class="card">
+    <h3>CO₂</h3>
+    <div id="co2" class="value">-</div>
+  </div>
+
+  <div class="card">
+    <h3>Temperature</h3>
+    <div id="temp" class="value">-</div>
+  </div>
+
+  <div class="card">
+    <h3>Humidity</h3>
+    <div id="hum" class="value">-</div>
+  </div>
+
+  <div class="card">
+    <h3>Soil</h3>
+    <div id="soil" class="value">-</div>
+  </div>
+</div>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+<script>
+let chart;
+
+function updateUI(data) {
+  document.getElementById("co2").innerText = data.co2 + " ppm";
+  document.getElementById("temp").innerText = data.temperature + " °C";
+  document.getElementById("hum").innerText = data.humidity + " %";
+  document.getElementById("soil").innerText = data.soil + " %";
+}
+
+function generateDummyData() {
+  return {
+    co2: Math.floor(Math.random() * 2000),
+    temperature: (20 + Math.random() * 10).toFixed(1),
+    humidity: (40 + Math.random() * 30).toFixed(1),
+    soil: (20 + Math.random() * 60).toFixed(1)
+  };
+}
+
+function initChart() {
+  const ctx = document.getElementById("chart").getContext("2d");
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: "Temperature",
+        data: []
+      }]
+    }
+  });
+}
+
+function updateChart(temp) {
+  const time = new Date().toLocaleTimeString();
+  chart.data.labels.push(time);
+  chart.data.datasets[0].data.push(temp);
+
+  if (chart.data.labels.length > 10) {
+    chart.data.labels.shift();
+    chart.data.datasets[0].data.shift();
+  }
+
+  chart.update();
+}
+
+function loop() {
+  const data = generateDummyData();
+  updateUI(data);
+  updateChart(data.temperature);
+}
+
+initChart();
+setInterval(loop, 3000);
+</script>
+
+</body>
+</html>
